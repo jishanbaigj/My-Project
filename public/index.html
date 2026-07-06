@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Form</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <div class="container">
+        <form id="form" novalidate>
+            <h1>Register Here</h1>
+            <p>Please fill in your details carefully.</p>
+
+            <div class="field">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" />
+                <span class="error" id="nameError"></span>
+            </div>
+
+            <div class="field">
+                <label for="contact">Contact</label>
+                <input type="text" id="contact" name="contact" />
+                <span class="error" id="contactError"></span>
+            </div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" />
+                <span class="error" id="emailError"></span>
+            </div>
+
+            <div class="field">
+                <label>Gender</label>
+                <div class="gender-group">
+                    <label><input type="radio" name="gender" value="Male" /> Male</label>
+                    <label><input type="radio" name="gender" value="Female" /> Female</label>
+                </div>
+                <span class="error" id="genderError"></span>
+            </div>
+
+            <button type="submit">Submit</button>
+            <div class="success" id="successMessage"></div>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById("form");
+        const successMessage = document.getElementById("successMessage");
+
+        function showError(id, message) {
+            document.getElementById(id).textContent = message;
+        }
+
+        function clearErrors() {
+            showError("nameError", "");
+            showError("contactError", "");
+            showError("emailError", "");
+            showError("genderError", "");
+            successMessage.textContent = "";
+        }
+
+        function validateForm() {
+            clearErrors();
+
+            const name = document.getElementById("name").value.trim();
+            const contact = document.getElementById("contact").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const gender = document.querySelector('input[name="gender"]:checked');
+
+            let valid = true;
+
+            if (!name) {
+                showError("nameError", "Name is required.");
+                valid = false;
+            }
+
+            if (!/^[0-9]{10}$/.test(contact)) {
+                showError("contactError", "Contact must be exactly 10 numbers.");
+                valid = false;
+            }
+
+            if (!email.endsWith("@gmail.com")) {
+                showError("emailError", "Email must end with @gmail.com.");
+                valid = false;
+            }
+
+            if (!gender) {
+                showError("genderError", "Please select a gender.");
+                valid = false;
+            }
+
+            return valid;
+        }
+
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            if (!validateForm()) {
+                return;
+            }
+
+            const user = {
+                name: document.getElementById("name").value.trim(),
+                contact: document.getElementById("contact").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                gender: document.querySelector('input[name="gender"]:checked').value
+            };
+
+            const response = await fetch("/save", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(user)
+            });
+
+            successMessage.textContent = await response.text();
+            form.reset();
+        });
+    </script>
+</body>
+</html>
